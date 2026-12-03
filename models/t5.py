@@ -20,7 +20,7 @@ def tokenize_articles(tokenizer, articles):
     inputs = [T5_PREFIX + a for a in articles]
     return tokenizer(
         inputs,
-        max_length=T5_MAX_IN,
+        max_length=T5_MAX_OUT,
         truncation=True,
         padding=True,
         return_tensors="pt",
