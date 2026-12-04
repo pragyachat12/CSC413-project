@@ -1,0 +1,29 @@
+# Core data processing
+numpy
+pandas
+
+# Deep learning
+torch
+transformers
+datasets
+accelerate
+sentencepiece
+safetensors
+
+# Evaluation
+rouge-score
+nltk
+
+# Visualization
+matplotlib
+seaborn
+
+# Machine learning utilities
+scikit-learn
+
+# Notebook environment
+jupyter
+ipykernel
+
+# Progress bars
+tqdm
