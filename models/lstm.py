@@ -199,8 +199,9 @@ class Seq2Seq(nn.Module):
         outputs = torch.zeros(
             batch_size,
             trg_len,
-            vocab_size
-        ).to(src.device)
+            vocab_size,
+            device=src.device
+        )
 
         # Start with the <sos> token
         input_token = trg[:, 0]
