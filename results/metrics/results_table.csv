@@ -1,0 +1,4 @@
+Model,ROUGE-1,ROUGE-2,ROUGE-L,Avg words,Repetition %,Unknown token %,New number %,Exact match %
+Lead-10 baseline,30.07,12.14,26.42,10.0,0.84,0.0,0.0,0.0
+LSTM + Attention,21.71,5.81,19.94,10.82,71.49,8.77,9.43,0.01
+T5-small,48.92,26.72,44.24,10.2,1.77,0.0,8.66,0.71
