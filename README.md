@@ -6,14 +6,24 @@
 - [Models](#models)
   - [LSTM Encoder-Decoder with Bahdanau Attention](#lstm-encoder-decoder-with-bahdanau-attention)
   - [T5-small Transformer](#t5-small-transformer)
+  - [Model Architecture Diagram](#model-architecture-diagram)
+  - [Parameter Count](#parameter-count)
+  - [Example Predictions](#example-predictions)
 - [Data](#data)
   - [Dataset Source and Description](#dataset-source-and-description)
-  - [Dataset Statistics and Preprocessing](#dataset-statistics-and-preprocessing)
-  - [Model-Specific Preprocessing](#model-specific-preprocessing)
+  - [Dataset Statistics](#dataset-statistics)
+  - [Dataset Preprocessing](#dataset-preprocessing)
+  - [Train, Validation, and Test Split](#train-validation-and-test-split)
 - [Training](#training)
+  - [LSTM Training](#lstm-training)
+  - [T5-small Fine-Tuning](#t5-small-fine-tuning)
+  - [Hyperparameter Selection](#hyperparameter-selection)
+  - [Training Curve](#training-curve)
 - [Results](#results)
+  - [Evaluation Metrics](#evaluation-metrics)
   - [Quantitative Evaluation](#quantitative-evaluation)
-  - [Qualitative Evaluation](#qualitative-evaluation)
+  - [Qualitative Results](#qualitative-results)
+  - [Performance Analysis](#performance-analysis)
 - [Ethical Considerations](#ethical-considerations)
 - [Installation and Usage](#installation-and-usage)
 - [Repository Structure](#repository-structure)
@@ -52,21 +62,109 @@ The second model is T5-small, a pretrained Transformer encoder-decoder model fin
 
 The pretrained tokenizer is used to process the input articles, with the task-specific summarize: prefix added before tokenization. Fine-tuning allows the model to adapt its pretrained language representations to the headline-generation task.
 
+### Model Architecture Diagram
+
+The following diagram illustrates the overall workflow of our news headline generation system, including the LSTM encoder-decoder with Bahdanau attention and the pretrained T5-small Transformer. Both models receive the same input articles and generate headlines, which are evaluated against the reference headlines using ROUGE metrics.
+
+![Model Architecture](results/figures/model-architecture.png)
+
+**Figure 1.** Overall architecture of the news headline generation system, showing the two model pipelines and their evaluation.
+
+### Parameter Count
+
+The LSTM encoder-decoder model contains 52,979,749 trainable parameters.
+
+These parameters come from the learnable components of the architecture:
+
+- **Embedding layer**: Learns vector representations for words in the vocabulary.
+- **Encoder LSTM**: Learns weights and biases for the input-to-hidden and hidden-to-hidden transformations used to process the article.
+- **Attention mechanism**: Learns parameters used to calculate alignment scores between encoder hidden states and the decoder hidden state.
+- **Decoder LSTMCell**: Learns weights and biases used to update the decoder's hidden and cell states.
+- **Output projection layer**: Learns weights and biases that map decoder representations to vocabulary scores.
+
+The parameter count refers to the LSTM model and does not include the pretrained T5-small model.
+
+### Example Predictions
+
+_TODO_
+
+To evaluate the models qualitatively, we examine two examples from the test set: one successful prediction and one unsuccessful prediction. Each example compares the generated headlines from the Lead-10 baseline, LSTM with Bahdanau attention, and T5-small against the reference headline.
+
+#### Successful Example
+
+**Original Article:**
+
+[Insert the full original article from the test set.]
+
+**Reference Headline:**
+
+India bags silver and bronze medals in men's 10,000m at the Asian Games.
+
+**Generated Headlines:**
+
+| Model | Generated Headline |
+|---|---|
+| Lead-10 baseline | [Insert actual prediction] |
+| LSTM + Attention | India bag silver medal in men's at 19th Asian Games. |
+| T5-small | [Insert actual prediction] |
+
+**Analysis:**
+
+The LSTM prediction captures the main event and identifies India's medal achievement at the Asian Games. However, it omits some details from the reference headline, including the distinction between the silver and bronze medals. This demonstrates that the model can identify relevant information but may not preserve every important detail.
+
+#### Unsuccessful Example
+
+**Original Article:**
+
+[Insert the full original article from the test set.]
+
+**Reference Headline:**
+
+Apple Watch Ultra 2 launched with brightest display, priced at $799.
+
+**Generated Headlines:**
+
+| Model | Generated Headline |
+|---|---|
+| Lead-10 baseline | [Insert actual prediction] |
+| LSTM + Attention | Apple launches its first-powered Falcon, 000. |
+| T5-small | [Insert actual prediction] |
+
+**Analysis:**
+
+The LSTM prediction fails to capture the main information in the article. It generates an unrelated and incoherent headline that does not accurately describe the Apple Watch Ultra 2 announcement. This illustrates a limitation of the LSTM model, as it can produce irrelevant word sequences instead of preserving the meaning of the input article.
+
+These examples highlight the differences between the models and demonstrate why qualitative evaluation is important alongside ROUGE scores. While quantitative metrics measure lexical overlap with reference headlines, examining individual predictions provides additional insight into relevance, readability, and information preservation.
+
 ## Data
 
 ### Dataset Source and Description
 
-We use the [Inshorts English News dataset from Kaggle](https://www.kaggle.com/datasets/shivamtaneja2304/inshorts-dataset-english), which was scraped from the Inshorts News app and contains news articles covering various topics, primarily related to India. Each record consists of a short news article paired with its human-written headline. The article serves as the model input, while the headline is the target output. The dataset is distributed under the Apache 2.0 license.
+We use the [Inshorts English News dataset from Kaggle](https://www.kaggle.com/datasets/shivamtaneja2304/inshorts-dataset-english), which was scraped from the Inshorts News app and contains news articles covering various topics, primarily related to India. 
 
-The raw dataset contains 307,696 records with four fields: headline, content, news category, and date. We retain only the headline and content fields, as category and date information are not required for headline generation. No fields contain missing values. However, 230,917 records (75%) are exact duplicates of another article-headline pair. We remove these duplicates to prevent repeated examples from inflating evaluation results, leaving 76,779 unique pairs.
+Each record consists of a short news article paired with its human-written headline. The article serves as the model input, while the headline is the target output. The dataset is distributed under the Apache 2.0 license.
 
-### Dataset Statistics and Preprocessing
+The raw dataset contains 307,696 records with four fields: headline, content, news category, and date. We retain only the headline and content fields, as category and date information are not required for headline generation. No fields contain missing values. 
+
+However, 230,917 records (approximately 75%) are exact duplicates of another article-headline pair. We remove these duplicates to prevent repeated examples from inflating evaluation results, leaving 76,779 unique pairs.
+
+### Dataset Statistics
 
 Articles are relatively short and uniform in length. They average 57 words (standard deviation 4.1; range 24–61), with a 95th percentile of 60 words. Headlines average 10.3 words (standard deviation 2.2; range 3–21), with a 95th percentile of 14 words.
 
 These short inputs make training computationally manageable. However, because the articles contain relatively little information beyond what their headlines express, the task may be easier than generating headlines from full-length news articles. Furthermore, the dataset comes from a single news outlet and focuses primarily on Indian news, limiting the diversity of topics and headline styles represented.
 
-After deduplication, we remove excess whitespace and exclude articles outside the 1st–99th percentile of article length. This produces 76,180 article-headline pairs. The data is shuffled using a fixed random seed and divided into training, validation, and test sets using an 80/10/10 split.
+### Dataset Preprocessing
+
+After deduplication, we remove excess whitespace and exclude articles outside the 1st–99th percentile of article length. This produces 76,180 article-headline pairs before splitting. The data is shuffled using a fixed random seed before being divided into training, validation, and test sets.
+
+For the **LSTM**, we construct a word-level vocabulary using the training set only. Words appearing fewer than three times are mapped to an unknown token. Each headline receives start-of-sequence and end-of-sequence tokens, and sequences are padded within batches to ensure consistent input dimensions. Articles are truncated to a maximum of 128 tokens and headlines to 30 tokens.
+
+For **T5-small**, we use its pretrained tokenizer and prepend the task-specific `summarize:` prefix to each article. Inputs are truncated to 128 tokens.
+
+### Train, Validation, and Test Split
+
+The dataset is intended to be divided using an 80/10/10 split for training, validation, and testing, respectively.
 
 The current LSTM split files contain the following examples:
 
@@ -77,13 +175,9 @@ The current LSTM split files contain the following examples:
 | Test | 7,607 | Final evaluation |
 | **Total** | **76,072** | |
 
-### Model-Specific Preprocessing
+_TODO:_ The current split files contain 76,072 examples, whereas the preprocessing stage reports 76,180 examples after filtering?
 
-For the LSTM, we construct a word-level vocabulary using the training set only. Words appearing fewer than three times are mapped to an unknown token. Each headline receives start-of-sequence and end-of-sequence tokens, and sequences are padded within batches to ensure consistent input dimensions. Articles are truncated to a maximum of 128 tokens and headlines to 30 tokens.
-
-For T5-small, we use its pretrained tokenizer and prepend the task-specific `summarize:` prefix to each article. Inputs are truncated to 128 tokens.
-
-Both models are intended to use the same training, validation, and test splits to ensure a fair comparison. The split files should be verified to confirm that both models are evaluated on the same test examples.
+Both models should use identical training, validation, and test examples to ensure a fair comparison. The prediction files are checked to confirm that both models use the same test articles and reference headlines in the same order.
 
 ## Training
 
@@ -97,23 +191,74 @@ The LSTM encoder-decoder model with Bahdanau attention is trained from scratch u
 
 T5-small is fine-tuned using the pretrained model and tokenizer. The article is provided as input, and the corresponding reference headline is used as the target sequence. The fine-tuned model is subsequently used to generate headlines for the test set.
 
+### Hyperparameter Selection
+
+The LSTM configuration uses an embedding dimension of 256, hidden dimension of 256, batch size of 64, learning rate of 0.001, dropout of 0.3, and teacher forcing ratio of 0.5.
+
+The configuration is evaluated using training and validation loss. The checkpoint with the lowest validation loss is selected to reduce the effect of overfitting and provide a better-performing model for test-set evaluation.
+
+The T5-small model uses pretrained parameters and its tokenizer, with fine-tuning performed for the headline-generation task.
+
+### Training Curve
+
+The following figure illustrates the training and validation loss of the LSTM encoder-decoder model with Bahdanau attention over 10 epochs.
+
+![LSTM Training and Validation Loss](results/figures/lstm_loss_curve.png)
+
+The training loss decreases consistently throughout training, while the validation loss decreases initially and reaches its minimum of 6.0311 at epoch 4. After epoch 4, the validation loss begins to increase despite continued improvements in training loss. This divergence suggests that the model begins to overfit, as it continues to learn the training data without achieving further improvements on unseen validation data.
+
+Based on validation performance, the checkpoint from epoch 4 was selected as the best-performing model and subsequently used to generate predictions on the test set.
+
+_TODO: Add for T5-small_
+
 ## Results
 
-The models are evaluated using both quantitative and qualitative approaches.
+The models are evaluated using both quantitative and qualitative approaches. The evaluation compares the Lead-10 baseline, LSTM with Bahdanau attention, and T5-small on the same test examples.
+
+### Evaluation Metrics
+
+We use ROUGE-1, ROUGE-2, and ROUGE-L to measure the overlap between generated headlines and reference headlines.
+
+- **ROUGE-1**: Measures unigram overlap.
+- **ROUGE-2**: Measures bigram overlap.
+- **ROUGE-L**: Measures the longest common subsequence between generated and reference headlines.
+
+We report the F1 scores for each ROUGE metric, expressed as percentages. These metrics provide an indication of lexical similarity between generated headlines and reference headlines, but do not directly measure factual accuracy, readability, or semantic correctness.
 
 ### Quantitative Evaluation
 
-We use ROUGE-1, ROUGE-2, and ROUGE-L to measure the overlap between generated headlines and reference headlines:
+_TODO_
 
-- ROUGE-1: Measures unigram overlap.
-- ROUGE-2: Measures bigram overlap.
-- ROUGE-L: Measures the longest common subsequence between generated and reference headlines.
+The following table presents the ROUGE F1 scores for each model on the test set.
 
-### Qualitative Evaluation
+| Model | ROUGE-1 | ROUGE-2 | ROUGE-L |
+|---|---:|---:|---:|
+| Lead-10 baseline | XX | XX | XX |
+| LSTM + Attention | XX | XX | XX |
+| T5-small | XX | XX | XX |
 
-We also compare generated headlines against reference headlines for selected test articles. This allows us to examine differences in relevance, readability, information preservation, repetition, and factual consistency that may not be fully captured by automatic evaluation metrics.
+The following figure compares the ROUGE-1, ROUGE-2, and ROUGE-L scores across the three systems on the test set.
 
-_Insert the final ROUGE comparison table and selected qualitative examples here._
+![ROUGE Score Comparison](results/metrics/rouge_comparison.png)
+
+### Qualitative Results
+
+In addition to quantitative evaluation, we examine selected generated headlines to understand how each model performs on individual test examples.
+
+The qualitative analysis considers:
+
+- Whether the generated headline captures the article's main information.
+- Whether important names, events, and numerical details are preserved.
+- Whether the generated headline is grammatically readable.
+- Whether the model produces repetitive or irrelevant content.
+- Whether the generated headline contains information unsupported by the article.
+
+The successful and unsuccessful examples presented in the Models section illustrate differences in the quality of generated headlines. Additional randomly selected examples can help show how the models perform beyond the highest- and lowest-scoring cases.
+
+### Performance Analysis
+
+_TODO_
+
 
 ## Ethical Considerations
 
@@ -143,7 +288,7 @@ A fast headline-generation system could potentially be misused to produce clickb
 
 ### Environment
 
-Model training and experimentation were conducted using [Google Colab](https://colab.research.google.com/), which provided the Python environment and computational resources required to train and fine-tune the models.
+Model training and experimentation were conducted using Google Colab, which provided the Python environment and computational resources required to train and fine-tune the models.
 
 The project dependencies are listed in `requirements.txt`.
 
@@ -186,9 +331,14 @@ Individual scripts can also be executed in a local Python environment if the req
 ├── results/
 │   ├── figures/
 │   │   └── lstm_loss_curve.png
+│   │   └── model-architecture.png
+│   │   └── t5_loss_curve.png
 │   ├── predictions/
 │   │   └── lstm_predictions.csv
+│   │   └── t5_predictions.csv
 │   └── metrics/
+│   │   └── results_table.csv
+│   │   └── rouge_comparison.png
 │
 ├── notebooks/
 │   └── news_headline_generation.ipynb
