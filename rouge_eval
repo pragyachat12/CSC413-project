@@ -57,10 +57,11 @@ def main():
             row[label] = round(100 * sum(x[m].fmeasure for x in s) / len(s), 2)
         rougel[name] = [x["rougeL"].fmeasure for x in s]
         n = len(preds)
-        row["Words"] = round(sum(len(p.split()) for p in preds) / n, 1)
+        row["Avg words"] = round(sum(len(p.split()) for p in preds) / n, 1)
         row["Repetition %"] = round(100 * sum(map(repeats, preds)) / n, 2)
         row["Unknown token %"] = round(100 * sum("<unk>" in p.lower() for p in preds) / n, 2)
         row["New number %"] = round(100 * sum(map(new_number, articles, preds)) / n, 2)
+        row["Exact match %"] = round(100 * sum(p.strip().lower() == r.strip().lower() for p, r in zip(preds, refs)) / n, 2)
         rows.append(row)
     table = pd.DataFrame(rows)
     table.to_csv(f"{OUT}/results_table.csv", index=False)
