@@ -25,6 +25,8 @@
   - [Qualitative Evaluation](#qualitative-evaluation)
   - [Performance Analysis](#performance-analysis)
 - [Ethical Considerations](#ethical-considerations)
+- [Limitations](#limitations)
+- [Potential Improvements](#potential-improvements)
 - [Installation and Usage](#installation-and-usage)
 - [Repository Structure](#repository-structure)
 - [Authors](#authors)
@@ -291,6 +293,19 @@ The dataset includes articles covering sensitive topics such as violence, accide
 
 A fast headline-generation system could potentially be misused to produce clickbait or attach misleading headlines to articles at scale. Our models are intended solely as research prototypes and should not be used to publish headlines without human editorial review.
 
+## Limitations
+
+### Model and Dataset Limitations
+
+The LSTM with Bahdanau attention sometimes generated repetitive or irrelevant words, omitted key details, and produced grammatical errors or factual inconsistencies. It also overfit after epoch 4. Although T5-small generated more fluent headlines, it occasionally introduced unsupported details. Generalization is limited by the Inshorts dataset's reliance on a single news source, restricting topic, writing-style, and vocabulary diversity. Additionally, each article has only one reference headline, despite multiple valid ways to summarize its content.
+
+### Evaluation Limitations
+
+ROUGE measures word overlap with a single reference headline, potentially penalizing accurate headlines with different wording while rewarding incoherent outputs. For example, the LSTM's repetitive prediction "ipo ' s ipo to launch ipo" scored higher (28.6) than T5-small's more informative prediction "Telangana-based Azad Engineering to bring IPO this week" (11.8) in ROUGE-L F1. Without systematic human evaluation, readability and factual accuracy remain difficult to assess.
+
+## Potential Improvements
+
+Dropout, weight regularization, and hyperparameter tuning could reduce overfitting. More diverse training data, alternative decoding strategies, and human evaluation could improve generalization, reduce repetition, and provide a more comprehensive assessment of headline quality.
 
 ## Installation and Usage
 
