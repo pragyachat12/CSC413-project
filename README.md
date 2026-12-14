@@ -82,7 +82,7 @@ These parameters come from the learnable components of the architecture:
 - **Decoder LSTMCell**: Learns weights and biases used to update the decoder's hidden and cell states.
 - **Output projection layer**: Learns weights and biases that map decoder representations to vocabulary scores.
 
-The parameter count refers to the LSTM model and does not include the pretrained T5-small model.
+T5-small contains 60,506,624 parameters (about 60.5M), all of which are updated during fine-tuning. The LSTM count above does not include the pretrained T5-small model.
 
 ### Example Predictions
 
@@ -185,9 +185,18 @@ Both models are trained using their respective preprocessing pipelines and model
 
 The LSTM encoder-decoder model with Bahdanau attention is trained from scratch using the Adam optimizer and cross-entropy loss. A teacher forcing ratio of 0.5 is used during training. The model is trained for 10 epochs, and the checkpoint with the lowest validation loss is selected for test-set prediction.
 
-### T5-small Fine Tuning
+##### T5-small Fine Tuning
 
-T5-small is fine-tuned using the pretrained model and tokenizer. The article is provided as input, and the corresponding reference headline is used as the target sequence. The fine-tuned model is subsequently used to generate headlines for the test set.
+T5-small was fine-tuned on a single T4 GPU in Google Colab using `train_t5.py`. We used AdamW with a learning rate of 3e-4, weight decay of 0.01, a batch size of 32, gradient clipping at a maximum norm of 1.0, and a random seed of 413. Training ran for six epochs, as two consecutive runs of three epochs, where the second run continued from the weights of the first. The checkpoint with the lowest validation loss (epoch 4, 1.6513) was used to generate the test headlines, with beam search (4 beams) and a maximum of 48 output tokens.
+
+| Epoch | Training loss | Validation loss |
+|---|---|---|
+| 1 | 2.0973 | 1.7650 |
+| 2 | 1.8477 | 1.6896 |
+| 3 | 1.7260 | 1.6712 |
+| 4 | 1.5064 | **1.6513** |
+| 5 | 1.4488 | 1.6536 |
+| 6 | 1.3969 | 1.6623 |
 
 ### Hyperparameter Selection
 
@@ -195,7 +204,7 @@ The LSTM configuration uses an embedding dimension of 256, hidden dimension of 2
 
 The configuration is evaluated using training and validation loss. The checkpoint with the lowest validation loss is selected to reduce the effect of overfitting and provide a better-performing model for test-set evaluation.
 
-The T5-small model uses pretrained parameters and its tokenizer, with fine-tuning performed for the headline-generation task.
+For T5-small we did not run a hyperparameter search. We used common T5 fine-tuning settings (AdamW, learning rate 3e-4, gradient clipping at 1.0) and the smallest T5 variant to fit our compute budget. The checkpoint was selected using the validation loss.
 
 ### Training Curve
 
@@ -207,7 +216,11 @@ The training loss decreases consistently throughout training, while the validati
 
 Based on validation performance, the checkpoint from epoch 4 was selected as the best-performing model and subsequently used to generate predictions on the test set.
 
-_TODO: Add for T5-small_
+The following figure shows the training and validation loss of T5-small over six epochs.
+
+![T5-small Training and Validation Loss](results/figures/t5_loss_curve.png)
+
+The training loss decreased in every epoch, from 2.0973 to 1.3969. The validation loss reached its minimum of 1.6513 at epoch 4 and then rose slightly, while the training loss kept falling. This is the same overfitting pattern as the LSTM, but much milder. T5 losses are measured over subword tokens, so they cannot be compared directly with the LSTM losses, and we compare the models with ROUGE instead.
 
 ## Results
 
