@@ -310,6 +310,7 @@ The main project scripts are:
 | `train_lstm.py` | Trains the LSTM encoder-decoder model. |
 | `train_t5.py` | Fine-tunes the T5-small model. |
 | `evaluate.py` | Evaluates generated headlines. |
+| `rouge_eval.py` | Computes ROUGE scores, the Lead-10 baseline and error checks. |
 | `eda.py` | Performs exploratory data analysis. |
 
 Individual scripts can also be executed in a local Python environment if the required dependencies and computational resources are available.
