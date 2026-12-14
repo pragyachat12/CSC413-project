@@ -225,15 +225,13 @@ We report the F1 scores for each ROUGE metric, expressed as percentages. These m
 
 ### Quantitative Evaluation
 
-_TODO_
-
-The following table presents the ROUGE F1 scores for each model on the test set.
+The following table presents the ROUGE F1 scores for each model on the 7,607 test examples.
 
 | Model | ROUGE-1 | ROUGE-2 | ROUGE-L |
 |---|---:|---:|---:|
-| Lead-10 baseline | XX | XX | XX |
-| LSTM + Attention | XX | XX | XX |
-| T5-small | XX | XX | XX |
+| Lead-10 baseline | 30.07 | 12.14 | 26.42 |
+| LSTM + Attention | 21.71 | 5.81 | 19.94 |
+| T5-small | **48.92** | **26.72** | **44.24** |
 
 The following figure compares the ROUGE-1, ROUGE-2, and ROUGE-L scores across the three systems on the test set.
 
