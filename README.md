@@ -253,7 +253,11 @@ The successful and unsuccessful examples presented in the Models section illustr
 
 ### Performance Analysis
 
-_TODO_
+T5-small performed best on all three metrics, beating the Lead-10 baseline by about 18 ROUGE-L points. It also scored higher than the LSTM in ROUGE-L on 84% of test articles. Pretraining likely explains much of this gap, since T5-small only had to learn the headline style, while the LSTM had to learn both English and headline writing from scratch.
+
+The LSTM scored below the baseline on all three metrics. Its biggest problem was repetition, which affected 71.49% of its headlines compared to 1.77% for T5-small, and 8.77% of its headlines contained an unknown token.
+
+T5-small's headlines were generally fluent, but some left out important details or added unsupported ones. Since ROUGE only measures word overlap, it cannot tell us whether a headline is factually correct, so generated headlines should be checked by a person.
 
 
 ## Ethical Considerations
