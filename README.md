@@ -392,6 +392,7 @@ To reproduce the experiments without setting up a local Python environment (reco
 ├── train_t5.py
 ├── evaluate.py
 ├── requirements.txt
+├── .gitignore
 └── README.md
 ```
 
