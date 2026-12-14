@@ -22,7 +22,7 @@
 - [Results](#results)
   - [Evaluation Metrics](#evaluation-metrics)
   - [Quantitative Evaluation](#quantitative-evaluation)
-  - [Qualitative Results](#qualitative-results)
+  - [Qualitative Evaluation](#qualitative-evaluation)
   - [Performance Analysis](#performance-analysis)
 - [Ethical Considerations](#ethical-considerations)
 - [Installation and Usage](#installation-and-usage)
@@ -181,7 +181,7 @@ Both models are trained using their respective preprocessing pipelines and model
 
 The LSTM encoder-decoder model with Bahdanau attention is trained from scratch using the Adam optimizer and cross-entropy loss. A teacher forcing ratio of 0.5 is used during training. The model is trained for 10 epochs, and the checkpoint with the lowest validation loss is selected for test-set prediction.
 
-#### T5-small Fine Tuning
+### T5-small Fine Tuning
 
 T5-small was fine-tuned on a single T4 GPU in Google Colab using `train_t5.py`. We used AdamW with a learning rate of 3e-4, weight decay of 0.01, a batch size of 32, gradient clipping at a maximum norm of 1.0, and a random seed of 413. Training ran for six epochs, as two consecutive runs of three epochs, where the second run continued from the weights of the first. The checkpoint with the lowest validation loss (epoch 4, 1.6513) was used to generate the test headlines, with beam search (4 beams) and a maximum of 48 output tokens.
 
@@ -244,7 +244,7 @@ The following figure compares the ROUGE-1, ROUGE-2, and ROUGE-L scores across th
 
 ![ROUGE Score Comparison](results/metrics/rouge_comparison.png)
 
-### Qualitative Results
+### Qualitative Evaluation
 
 In addition to quantitative evaluation, we examine selected generated headlines to understand how each model performs on individual test examples.
 
@@ -286,6 +286,7 @@ Abstractive models may generate fluent headlines containing details unsupported 
 ### Sensitive Topics
 
 The dataset includes articles covering sensitive topics such as violence, accidents, and suicide. News organizations generally follow reporting standards intended to avoid sensationalizing such events. However, models trained primarily to imitate existing headlines do not inherently understand or enforce these standards. A real system would need separate human review for headlines on these topics.
+
 ### Potential Misuse
 
 A fast headline-generation system could potentially be misused to produce clickbait or attach misleading headlines to articles at scale. Our models are intended solely as research prototypes and should not be used to publish headlines without human editorial review.
@@ -295,12 +296,29 @@ A fast headline-generation system could potentially be misused to produce clickb
 
 ### Environment
 
-Model training and experimentation were conducted using Google Colab, which provided the Python environment and computational resources required to train and fine-tune the models.
+Model training and experimentation were conducted using Google Colab, which provided the Python environment and computational resources required to train and fine-tune the models. The project dependencies are listed in `requirements.txt`.
 
-The project dependencies are listed in `requirements.txt`.
+### Local Setup 
 
-### Running the Project
-**Getting the data.** The dataset is not included in this repository. Download the Inshorts English News CSV from [Kaggle](https://www.kaggle.com/datasets/shivamtaneja2304/inshorts-dataset-english), then create the splits (fixed seed 413):
+Clone the repository and install the required dependencies:
+
+```
+git clone <repository-url>
+cd <repository-folder>
+
+python -m venv venv
+source venv/bin/activate  # macOS/Linux
+pip install -r requirements.txt
+```
+
+On Windows, activate the virtual environment using:
+```
+venv\Scripts\activate
+```
+
+### Getting the Data
+
+The dataset is not included in this repository. Download the Inshorts English News CSV from [Kaggle](https://www.kaggle.com/datasets/shivamtaneja2304/inshorts-dataset-english), then create the splits (fixed seed 413):
 
 ```bash
 mkdir data
@@ -308,17 +326,20 @@ python prep_data.py english_news_dataset.csv
 mv train.csv val.csv test.csv data/
 ```
 
-Then run `python train_t5.py`, which reads from `data/`.
+### Running Project
 
-To reproduce the experiments:
+After preparing the dataset, run the individual scripts:
 
-1. Open the project notebooks in Google Colab.
-2. Upload or mount the dataset files.
-3. Install the required dependencies.
-4. Run the preprocessing and training steps.
-5. Generate predictions and evaluate the models using ROUGE.
+```
+python train_lstm.py
+python train_t5.py
+python evaluate.py
+python rouge_eval.py
+```
 
-The main project scripts are:
+**Note**: T5-small training is recommended in Google Colab with GPU acceleration. Local training may require substantial computational resources.
+
+### Project Scripts
 
 | Script | Description |
 |---|---|
@@ -330,13 +351,19 @@ The main project scripts are:
 | `rouge_eval.py` | Computes ROUGE scores, the Lead-10 baseline and error checks. |
 | `eda.py` | Performs exploratory data analysis. |
 
-Individual scripts can also be executed in a local Python environment if the required dependencies and computational resources are available.
+### Google Colab
+
+To reproduce the experiments without setting up a local Python environment (recommended option): 
+
+1. Open `notebooks/news_headline_generation.ipynb` in Google Colab.
+2. Upload or mount the dataset files.
+3. Install the required dependencies.
+4. Run the preprocessing and training steps.
+5. Generate predictions and evaluate the models using ROUGE.
 
 ## Repository Structure
 
 ```text
-|── data/                  (not in the repo; created by prep_data.py)
-│
 ├── models/
 │   ├── __init__.py
 │   ├── lstm.py
