@@ -138,13 +138,13 @@ These examples highlight the differences between the models and demonstrate why 
 
 ### Dataset Source and Description
 
-We use the [Inshorts English News dataset from Kaggle](https://www.kaggle.com/datasets/shivamtaneja2304/inshorts-dataset-english), which was scraped from the Inshorts News app and contains news articles covering various topics, primarily related to India. 
+We use the [Inshorts English News dataset from Kaggle](https://www.kaggle.com/datasets/shivamtaneja2304/inshorts-dataset-english), which was scraped from the Inshorts News app and contains news articles covering various topics, primarily related to India.
 
 Each record consists of a short news article paired with its human-written headline. The article serves as the model input, while the headline is the target output. The dataset is distributed under the Apache 2.0 license.
 
-The raw dataset contains 307,696 records with four fields: headline, content, news category, and date. We retain only the headline and content fields, as category and date information are not required for headline generation. No fields contain missing values. 
+The raw dataset contains 307,696 records with four fields: headline, content, news category, and date. We retain only the headline and content fields, as category and date information are not required for headline generation. No fields contain missing values.
 
-However, 230,917 records (approximately 75%) are exact duplicates of another article-headline pair. We remove these duplicates to prevent repeated examples from inflating evaluation results, leaving 76,779 unique pairs.
+However, 231,025 records (approximately 75%) contain an article that is duplicated elsewhere in the dataset. We remove these duplicates to prevent repeated examples from inflating evaluation results, leaving 76,671 unique pairs.
 
 ### Dataset Statistics
 
@@ -154,17 +154,15 @@ These short inputs make training computationally manageable. However, because th
 
 ### Dataset Preprocessing
 
-After deduplication, we remove excess whitespace and exclude articles outside the 1st–99th percentile of article length. This produces 76,180 article-headline pairs before splitting. The data is shuffled using a fixed random seed before being divided into training, validation, and test sets.
+After deduplication, we remove excess whitespace and exclude articles outside the 1st–99th percentile of article length. This produces 76,072 article-headline pairs before splitting. The data is shuffled using a fixed random seed before being divided into training, validation, and test sets.
 
 For the **LSTM**, we construct a word-level vocabulary using the training set only. Words appearing fewer than three times are mapped to an unknown token. Each headline receives start-of-sequence and end-of-sequence tokens, and sequences are padded within batches to ensure consistent input dimensions. Articles are truncated to a maximum of 128 tokens and headlines to 30 tokens.
 
-For **T5-small**, we use its pretrained tokenizer and prepend the task-specific `summarize:` prefix to each article. Inputs are truncated to 128 tokens.
+For **T5-small**, we use its pretrained tokenizer and prepend the task-specific `summarize:` prefix to each article. Inputs are truncated to 128 tokens and headlines to 48 tokens.
 
 ### Train, Validation, and Test Split
 
-The dataset is intended to be divided using an 80/10/10 split for training, validation, and testing, respectively.
-
-The current LSTM split files contain the following examples:
+The dataset is divided using an 80/10/10 split for training, validation, and testing, respectively. The split files are not included in the repository, and running `prep_data.py` with seed 413 recreates them. They contain the following examples:
 
 | Split | Number of pairs | Purpose |
 |---|---:|---|
@@ -172,8 +170,6 @@ The current LSTM split files contain the following examples:
 | Validation | 7,607 | Model selection and checkpoint selection |
 | Test | 7,607 | Final evaluation |
 | **Total** | **76,072** | |
-
-_TODO:_ The current split files contain 76,072 examples, whereas the preprocessing stage reports 76,180 examples after filtering?
 
 Both models should use identical training, validation, and test examples to ensure a fair comparison. The prediction files are checked to confirm that both models use the same test articles and reference headlines in the same order.
 
@@ -185,7 +181,7 @@ Both models are trained using their respective preprocessing pipelines and model
 
 The LSTM encoder-decoder model with Bahdanau attention is trained from scratch using the Adam optimizer and cross-entropy loss. A teacher forcing ratio of 0.5 is used during training. The model is trained for 10 epochs, and the checkpoint with the lowest validation loss is selected for test-set prediction.
 
-##### T5-small Fine Tuning
+#### T5-small Fine Tuning
 
 T5-small was fine-tuned on a single T4 GPU in Google Colab using `train_t5.py`. We used AdamW with a learning rate of 3e-4, weight decay of 0.01, a batch size of 32, gradient clipping at a maximum norm of 1.0, and a random seed of 413. Training ran for six epochs, as two consecutive runs of three epochs, where the second run continued from the weights of the first. The checkpoint with the lowest validation loss (epoch 4, 1.6513) was used to generate the test headlines, with beam search (4 beams) and a maximum of 48 output tokens.
 
@@ -277,7 +273,7 @@ There are several ethical considerations associated with this project, particula
 
 ### Data Collection
 
-The Inshorts dataset is released on Kaggle under the Apache 2.0 license, which permits its use. However, the underlying articles were originally written by Inshorts and scraped by the dataset uploader, meaning the content may still be subject to Inshorts' copyright and terms of use. We use the dataset solely for a non-commercial course project. The processed splits in `data/` are included only to reproduce our results.
+The Inshorts dataset is released on Kaggle under the Apache 2.0 license, which permits its use. However, the underlying articles were originally written by Inshorts and scraped by the dataset uploader, meaning the content may still be subject to Inshorts' copyright and terms of use. We use the dataset solely for a non-commercial course project. We do not include the dataset in this repository. It can be downloaded from Kaggle, and prep_data.py recreates our splits.
 
 ### Representation
 
@@ -294,6 +290,7 @@ The dataset includes articles covering sensitive topics such as violence, accide
 
 A fast headline-generation system could potentially be misused to produce clickbait or attach misleading headlines to articles at scale. Our models are intended solely as research prototypes and should not be used to publish headlines without human editorial review.
 
+
 ## Installation and Usage
 
 ### Environment
@@ -303,6 +300,15 @@ Model training and experimentation were conducted using Google Colab, which prov
 The project dependencies are listed in `requirements.txt`.
 
 ### Running the Project
+**Getting the data.** The dataset is not included in this repository. Download the Inshorts English News CSV from [Kaggle](https://www.kaggle.com/datasets/shivamtaneja2304/inshorts-dataset-english), then create the splits (fixed seed 413):
+
+```bash
+mkdir data
+python prep_data.py english_news_dataset.csv
+mv train.csv val.csv test.csv data/
+```
+
+Then run `python train_t5.py`, which reads from `data/`.
 
 To reproduce the experiments:
 
@@ -329,10 +335,7 @@ Individual scripts can also be executed in a local Python environment if the req
 ## Repository Structure
 
 ```text
-├── data/
-│   ├── train.csv
-│   ├── val.csv
-│   └── test.csv
+|── data/                  (not in the repo; created by prep_data.py)
 │
 ├── models/
 │   ├── __init__.py
