@@ -86,53 +86,51 @@ The parameter count refers to the LSTM model and does not include the pretrained
 
 ### Example Predictions
 
-_TODO_
-
 To evaluate the models qualitatively, we examine two examples from the test set: one successful prediction and one unsuccessful prediction. Each example compares the generated headlines from the Lead-10 baseline, LSTM with Bahdanau attention, and T5-small against the reference headline.
 
 #### Successful Example
 
 **Original Article:**
 
-[Insert the full original article from the test set.]
+> India did a double in men's 10,000m race at ongoing 19th Asian Games, winning both silver and bronze medals. Kartik Kumar bagged silver medal by clocking 28:15.38, while Gulveer Singh won the bronze medal by clocking 28:17.21. Bahrain's Birhanu Balew bagged gold medal in the event, clocking 28:13.62.
 
 **Reference Headline:**
 
-India bags silver and bronze medals in men's 10,000m at the Asian Games.
+India do a double in men's 10,000m race at Asian Games, bag silver & bronze
 
 **Generated Headlines:**
 
 | Model | Generated Headline |
 |---|---|
-| Lead-10 baseline | [Insert actual prediction] |
-| LSTM + Attention | India bag silver medal in men's at 19th Asian Games. |
-| T5-small | [Insert actual prediction] |
+| Lead-10 baseline | India did a double in men's 10,000m race at ongoing |
+| LSTM + Attention | india bag silver medal in men ' s at 19th asian games |
+| T5-small | India win both silver and bronze in men's 10,000m race at Asian Games |
 
 **Analysis:**
 
-The LSTM prediction captures the main event and identifies India's medal achievement at the Asian Games. However, it omits some details from the reference headline, including the distinction between the silver and bronze medals. This demonstrates that the model can identify relevant information but may not preserve every important detail.
+T5-small captures the main event, including both medals, and reads like a natural headline. The LSTM identifies the topic and the silver medal but misses the bronze and drops the name of the event. The Lead-10 baseline shares many words with the reference but stops before mentioning any medals.
 
 #### Unsuccessful Example
 
 **Original Article:**
 
-[Insert the full original article from the test set.]
+> Apple has announced its newest flagship smartwatch, Apple Watch Ultra 2. The watch has an upgraded display, rated for 3,000 nits, which Apple says is the brightest display an Apple Watch has ever had. It offers 36 hours on a single charge and up to 72 hours in low-power mode. The price of Apple Watch Ultra 2 starts at $799.
 
 **Reference Headline:**
 
-Apple Watch Ultra 2 launched with brightest display, priced at $799.
+Apple Watch Ultra 2 with 'brightest display ever' launched at starting price of $799
 
 **Generated Headlines:**
 
 | Model | Generated Headline |
 |---|---|
-| Lead-10 baseline | [Insert actual prediction] |
-| LSTM + Attention | Apple launches its first-powered Falcon, 000. |
-| T5-small | [Insert actual prediction] |
+| Lead-10 baseline | Apple has announced its newest flagship smartwatch, Apple Watch Ultra |
+| LSTM + Attention | apple launches its first - powered falcon , 000 - |
+| T5-small | Apple announces its newest flagship smartwatch, Watch Ultra 2 |
 
 **Analysis:**
 
-The LSTM prediction fails to capture the main information in the article. It generates an unrelated and incoherent headline that does not accurately describe the Apple Watch Ultra 2 announcement. This illustrates a limitation of the LSTM model, as it can produce irrelevant word sequences instead of preserving the meaning of the input article.
+The LSTM starts correctly with an Apple launch but then produces unrelated and incoherent words. T5-small is fluent and identifies the product, but leaves out the display and price, which are the main points of the reference headline.
 
 These examples highlight the differences between the models and demonstrate why qualitative evaluation is important alongside ROUGE scores. While quantitative metrics measure lexical overlap with reference headlines, examining individual predictions provides additional insight into relevance, readability, and information preservation.
 
