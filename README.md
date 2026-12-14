@@ -217,9 +217,7 @@ The training loss decreases consistently throughout training, while the validati
 Based on validation performance, the checkpoint from epoch 4 was selected as the best-performing model and subsequently used to generate predictions on the test set.
 
 The following figure shows the training and validation loss of T5-small over six epochs.
-
-![T5-small Training and Validation Loss](results/figures/t5_loss_curve.png)
-
+![T5-small Training and Validation Loss](results/figures/t5_loss_curve_6ep.png)
 The training loss decreased in every epoch, from 2.0973 to 1.3969. The validation loss reached its minimum of 1.6513 at epoch 4 and then rose slightly, while the training loss kept falling. This is the same overfitting pattern as the LSTM, but much milder. T5 losses are measured over subword tokens, so they cannot be compared directly with the LSTM losses, and we compare the models with ROUGE instead.
 
 ## Results
