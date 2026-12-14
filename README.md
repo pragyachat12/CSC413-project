@@ -266,7 +266,7 @@ There are several ethical considerations associated with this project, particula
 
 ### Data Collection
 
-The Inshorts dataset is released on Kaggle under the Apache 2.0 license, which permits its use. However, the underlying articles were originally written by Inshorts and scraped by the dataset uploader, meaning the content may still be subject to Inshorts' copyright and terms of use. We use the dataset solely for a non-commercial course project and do not redistribute it.
+The Inshorts dataset is released on Kaggle under the Apache 2.0 license, which permits its use. However, the underlying articles were originally written by Inshorts and scraped by the dataset uploader, meaning the content may still be subject to Inshorts' copyright and terms of use. We use the dataset solely for a non-commercial course project. The processed splits in `data/` are included only to reproduce our results.
 
 ### Representation
 
@@ -274,12 +274,11 @@ All articles originate from a single news outlet and primarily cover Indian news
 
 ### Factual Accuracy
 
-Abstractive models may generate fluent headlines containing details unsupported by the source article, such as incorrect names, numbers, or causal relationships. Such inaccuracies could contribute to misinformation. These errors may be harder to identify in fluent outputs from models such as T5. Furthermore, ROUGE measures lexical overlap rather than factual correctness, so it cannot independently establish whether a generated headline is accurate. We therefore manually review a sample of generated headlines for unsupported or misleading details.
+Abstractive models may generate fluent headlines containing details unsupported by the source article, such as incorrect names, numbers, or causal relationships. Such inaccuracies could contribute to misinformation. These errors may be harder to identify in fluent outputs from models such as T5. Furthermore, ROUGE measures lexical overlap rather than factual correctness, so it cannot independently establish whether a generated headline is accurate. Generated headlines should therefore be checked by a person for unsupported or misleading details.
 
 ### Sensitive Topics
 
-The dataset includes articles covering sensitive topics such as violence, accidents, and suicide. News organizations generally follow reporting standards intended to avoid sensationalizing such events. However, models trained primarily to imitate existing headlines do not inherently understand or enforce these standards. We therefore review generated headlines involving sensitive topics separately.
-
+The dataset includes articles covering sensitive topics such as violence, accidents, and suicide. News organizations generally follow reporting standards intended to avoid sensationalizing such events. However, models trained primarily to imitate existing headlines do not inherently understand or enforce these standards. A real system would need separate human review for headlines on these topics.
 ### Potential Misuse
 
 A fast headline-generation system could potentially be misused to produce clickbait or attach misleading headlines to articles at scale. Our models are intended solely as research prototypes and should not be used to publish headlines without human editorial review.
