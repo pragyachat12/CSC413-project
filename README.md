@@ -328,22 +328,22 @@ Individual scripts can also be executed in a local Python environment if the req
 │   ├── lstm.py
 │   └── t5.py
 │
+├── notebooks/
+│   └── news_headline_generation.ipynb
+|
 ├── results/
 │   ├── figures/
 │   │   └── lstm_loss_curve.png
 │   │   └── model-architecture.png
 │   │   └── t5_loss_curve.png
-│   ├── predictions/
-│   │   └── lstm_predictions.csv
-│   │   └── t5_predictions.csv
 │   └── metrics/
 │   │   └── results_table.csv
 │   │   └── rouge_comparison.png
+│   ├── predictions/
+│   │   └── lstm_predictions.csv
+│   │   └── t5_predictions.csv
 │
-├── notebooks/
-│   └── news_headline_generation.ipynb
-│
-├── rouge_eval/
+├── rouge_eval.py
 ├── eda.py
 ├── prep_data.py
 ├── preprocess.py
